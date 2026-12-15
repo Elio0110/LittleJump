@@ -1,0 +1,53 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>月栖 · Little Jump</title>
+<style>*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#080e25;color:#fff8d9;font:14px system-ui;overflow:hidden}main{margin:auto;position:relative;height:100dvh;max-width:min(580px,85dvh);overflow:hidden}canvas{width:100%;height:100%;display:block}header,footer{position:absolute;left:6%;right:6%;display:flex;align-items:center;gap:12px;pointer-events:none}header{top:max(20px,env(safe-area-inset-top))}b{font:22px serif;letter-spacing:5px}small{display:block;letter-spacing:3px;font:10px monospace;color:#a6d4dc;margin-top:5px}span{margin-left:auto;letter-spacing:2px;color:#ffe4a0}button{pointer-events:auto;border:1px solid #b4fbff44;background:#10203a80;border-radius:50%;width:42px;height:42px;color:inherit;font-size:21px}footer{bottom:max(24px,env(safe-area-inset-bottom));justify-content:center;letter-spacing:2px;text-shadow:0 1px 5px #000}section{position:absolute;inset:0;background:#07132ccd;text-align:center;padding-top:32vh;backdrop-filter:blur(6px)}section button{width:auto;border-radius:32px;background:#ffe5a0;color:#142644;padding:0 32px;font-size:16px}h1{font:32px serif;letter-spacing:8px}p{margin:25px auto}</style>
+<main><canvas></canvas><header><div><b>月栖</b><small>L I T T L E　J U M P</small></div><span></span><button aria-label="重新开始">↻</button></header><footer></footer><section hidden><h1>月上归途</h1><p></p><button>再跳一次</button></section></main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),tau=2*Math.PI,sin=Math.sin,cos=Math.cos;
+let H,D,t=0,cam,x,y,u,v,i,aim,air,face,falls,land,fx=[],audio,seed=41;
+function rnd(){return (seed=seed*16807%2147483647)/2147483647}
+function resize(){D=c.clientWidth/400*Math.min(2,devicePixelRatio);H=c.clientHeight*400/c.clientWidth;c.width=400*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);aim=null}
+onresize=resize;resize()
+let P=[86,253,126,305,181,58,235,332,160,61,211,310,183].map((a,j)=>[a,-j*107,j==0||j==12?118:84-j*2]);
+function reset(){cam=i=falls=u=v=0;x=86;y=0;face=1;land=-2;aim=air=null;fx=[];$('section').hidden=true;hud()}
+function hud(){$('span').textContent='✦ '+i+' / 12';$('footer').textContent=i?'第 '+(i+1)+' 座浮岛　·　失足 '+falls:'向右上划　轨迹变金后松手'}
+$('header button').onclick=$('section button').onclick=reset;reset()
+function sound(n){if(!audio)return;let o=audio.createOscillator(),a=audio.createGain(),q=audio.currentTime;o.frequency.value=n;a.gain.setValueAtTime(.075,q);a.gain.exponentialRampToValueAtTime(.0001,q+.6);o.connect(a).connect(audio.destination);o.start();o.stop(q+.61)}
+function move(e){if(!aim||e.pointerId!=aim.id)return;let k=400/c.clientWidth;u=Math.max(-490,Math.min(490,(e.clientX-aim.x)*k*4));v=Math.max(-710,Math.min(0,(e.clientY-aim.y)*k*5.8));face=Math.sign(u)||face}
+c.onpointerdown=e=>{if(air||aim||i==12)return;c.setPointerCapture(e.pointerId);aim={x:e.clientX,y:e.clientY,id:e.pointerId};u=v=0;if(window.AudioContext){audio??=new AudioContext;audio.resume()}};
+c.onpointermove=move;c.onpointercancel=()=>aim=null;c.onpointerup=e=>{if(!aim||e.pointerId!=aim.id)return;move(e);aim=null;if(v<-120){air={x,y,time:0};sound(390)}}
+function dot(a,b,r,col){g.fillStyle=col;g.beginPath();g.arc(a,b,r,0,tau);g.fill()}
+function glow(a,b,r,col){let f=g.createRadialGradient(a,b,0,a,b,r);f.addColorStop(0,col);f.addColorStop(1,'transparent');dot(a,b,r,f)}
+function poly(col,...pts){g.fillStyle=col;g.beginPath();for(let p of pts)g.lineTo(...p);g.closePath();g.fill()}
+function grad(a,b,...cols){let f=g.createLinearGradient(0,a,0,b);cols.forEach((s,j)=>f.addColorStop(j/(cols.length-1),s));return f}
+function sky(){
+seed=57;g.fillStyle=grad(0,H,'#0c1234','#244677','#659fa7','#153658','#08152e');g.fillRect(0,0,400,H);
+for(let j=0;j<135;j++){let a=rnd()*400,b=(rnd()*H-cam*.09)%H;g.globalAlpha=.5+.4*sin(t*2+j);dot(a,b,rnd()*1.2,'#fffbe0')}g.globalAlpha=1;
+let m=H*.23;glow(243,m,148,'#ffdba181');dot(243,m,49,'#fff0c4');dot(243,m,45,'#ffebba');
+for(let j=0;j<23;j++){let a=rnd()*400,b=rnd()*H*.46+80;g.fillStyle='#ffefcf14';g.beginPath();g.ellipse(a,b,25+rnd()*90,rnd()*4,-.06,0,tau);g.fill()}
+for(let l=0;l<4;l++){let col=['#435e85','#294c71','#183653','#0b223e'][l];for(let j=0;j<9;j++){let a=rnd()*520-60,b=H*(.32+l*.15+rnd()*.23)+cam*.032*l,w=22+rnd()*54;let pts=[[a-w*2,H]];for(let k=-20;k<=20;k++)pts.push([a+k*w/11,b+Math.pow(Math.abs(k),1.5)*3+rnd()*9]);poly(grad(b,H,col,'#1c476300'),...pts,[a+w*2,H]);for(let k=0;k<8;k++){let z=a+rnd()*24-12,h=rnd()*25;poly(col,[z-4,b+18],[z,b-h],[z+4,b+18])}}}
+for(let j=0;j<48;j++){let a=rnd()*400+9*sin(j+t),b=(rnd()*H-cam*.32+H*10-t*6)%H;glow(a,b,7,'#9fffe9aa');dot(a,b,1,'#eaffb5')}
+}
+function island([a,b,w],j){g.save();g.translate(a,b);seed=j+120;
+for(let k=0;k<17;k++){let z=(rnd()-.5)*w,h=(1-Math.abs(z/w))*rnd()*66;poly(k%2?'#10233e':'#183454',[z-9,1],[z+8,1],[z+3,h]);if(k%4==0){g.fillStyle='#56ad99';g.fillRect(z,1,1,h+10);dot(z,h+11,2,'#aaffdf')}}
+g.beginPath();g.roundRect(-w/2,-1,w,15,7);g.fillStyle=grad(0,15,'#7ee5cb','#236479','#142740');g.fill()
+for(let k=0;k<48;k++){let z=(rnd()-.5)*w;poly(k%2?'#56bba2':'#85d9a7',[z-2,2],[z+sin(t+z)*4,-rnd()*10],[z+2,2]);if(k%6==0)dot(z,-5,1.6,'#ffe6a7')}
+if(j>i){let r=j==12?16:8,h=-30+sin(t*3)*3;glow(0,h,35,'#ffc34de0');poly('#fff2a2',[0,h-r*1.6],[r*.36,h-r*.32],[r,h],[r*.36,h+r*.32],[0,h+r*1.6],[-r*.36,h+r*.32],[-r,h],[-r*.36,h-r*.32])}
+g.restore()}
+function cat(){g.save();g.translate(x,y);g.scale(face,aim?.79:1-.2*Math.max(0,1-(t-land)*6));glow(0,-17,44,'#8cfffbaa');
+g.lineCap='round';g.lineWidth=8;g.strokeStyle='#b4f6f3';g.beginPath();g.moveTo(-6,-7);g.bezierCurveTo(-32,-2,-19,-30,-41,-20+8*sin(t*4)+(air?9:0));g.stroke();dot(-41,-20+8*sin(t*4)+(air?9:0),4,'#fff9cd');
+dot(-2,-10,11,'#cbfaff');for(let d of [-1,1]){dot(d*7+(air?d*4:0),-3,4,'#fff');poly('#e9ffff',[d*12,-22],[d*14+(aim?6:0),-44],[d*2,-31]);poly('#81ceda',[d*11,-28],[d*13+(aim?4:0),-39],[d*6,-30])}
+dot(1,-23,14,'#f4ffff');for(let d of [-1,1]){dot(4+d*6,-23,2.8,'#153354');dot(5+d*6,-24,1,'white')}dot(4,-18,1,'#374969');poly('#00a8af',[-12,-15],[11,-13],[0,-8]);dot(4,-11,2.6,'#ffbf57');g.restore()}
+function pos(a,b,q){return [a+u*q,b+v*q+650*q*q]}
+function frame(now){let dt=Math.min(.04,now/1000-t);t=now/1000;let [a,b,w]=P[i+1]||P[i];
+if(air){let old=y;air.time+=dt;[x,y]=pos(air.x,air.y,air.time);
+if(old<=b&&y>=b&&Math.abs(x-u*dt*(y-b)/(y-old||1)-a)<=w/2+2){x=Math.min(a+w/2-4,Math.max(a-w/2+4,x));y=b;i++;air=null;land=t;hud();sound(523*[1,1.125,1.25,1.5,1.67][i%5]);for(let k=0;k<24;k++)fx.push([x,y,Math.random()*220-110,-Math.random()*240,t]);if(i==12){$('section').hidden=false;$('p').textContent='拾齐 12 颗星光　·　失足 '+falls+' 次';sound(1046)}}
+else if(y>air.y+90||x<-20||x>420){[x,y]=P[i];air=null;falls++;hud();sound(170)}}
+cam+=(P[i][1]-cam)*(1-Math.exp(-dt*8));sky();g.save();g.translate(0,H*.79-cam);
+P.forEach((p,j)=>{let h=p[1]+H*.79-cam;if(h>85&&h<H+15)island(p,j)});
+if(aim){let disc=v*v+2600*(b-y),q=disc>=0?(-v+Math.sqrt(disc))/1300:0,ok=v<0&&q&&Math.abs(x+u*q-a)<=w/2+2;
+for(let k=1;k<=34;k++){let f=k*.03;if(ok&&f>q)break;let [xx,yy]=pos(x,y,f);dot(xx,yy,2.4,ok?'#fff4a2':'#dbffffaa')}
+if(ok){glow(a,b,55,'#ffea6fcc');dot(x+u*q,b,5,'#ffed75')}}
+fx=fx.filter(p=>t-p[4]<.7);for(let [px,py,dx,dy,start] of fx){let f=t-start;dot(px+dx*f,py+dy*f+270*f*f,2.5-f*3,'#ffe799')}
+cat();g.restore();g.fillStyle=grad(0,108,'#091331ee','#09133100');g.fillRect(0,0,400,108);g.fillStyle=grad(H-120,H,'#08152e00','#08152efa');g.fillRect(0,H-120,400,120);requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
